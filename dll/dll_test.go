@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func TestInstall(t *testing.T) {
+func TestLoad(t *testing.T) {
 	tests := []struct {
 		name     string
 		existing []byte
@@ -17,7 +17,7 @@ func TestInstall(t *testing.T) {
 		{name: "missing"},
 		{name: "corrupted", existing: []byte("not a dll")},
 		{name: "truncated", existing: dll[:len(dll)/2]},
-		{name: "identical", existing: dll},
+		{name: "valid", existing: dll},
 	}
 
 	for _, test := range tests {
@@ -30,7 +30,11 @@ func TestInstall(t *testing.T) {
 				}
 			}
 
-			if _, err := install(dir); err != nil {
+			d, err := load(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := d.Release(); err != nil {
 				t.Fatal(err)
 			}
 
@@ -39,7 +43,7 @@ func TestInstall(t *testing.T) {
 				t.Fatal(err)
 			}
 			if !bytes.Equal(b, dll) {
-				t.Error("installed DLL does not match the embedded one")
+				t.Error("DLL on disk does not match the embedded one")
 			}
 
 			entries, err := os.ReadDir(dir)
