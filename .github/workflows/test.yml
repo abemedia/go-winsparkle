@@ -31,7 +31,7 @@ jobs:
 
       - name: Run linter
         if: matrix.goarch == 'amd64'
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           version: latest
 
